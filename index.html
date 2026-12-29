@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食品配料分析助手</title>
+<style>
+:root{--ink:#193a32;--muted:#60766e;--green:#16765d;--line:#dce8e1;--paper:#fff;--soft:#edf6f0}
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,-apple-system,"PingFang SC",sans-serif;color:var(--ink);background:#f4f7f3}
+[hidden]{display:none!important}h1,h2,p{margin:0}a{color:var(--green)}button,textarea,input{font:inherit}
+header{background:#fff;border-bottom:1px solid var(--line)}.nav{max-width:1080px;margin:auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:17px}.mark{width:36px;height:36px;border-radius:12px;background:var(--green);display:grid;place-items:center;color:white}.badge{font-size:12px;letter-spacing:.08em;border:1px solid #cce0d3;color:var(--green);padding:5px 11px;border-radius:20px;background:var(--soft)}
+main{max-width:1080px;margin:auto;padding:24px}
+.hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:36px 40px;border-radius:24px;background:linear-gradient(115deg,#174b39,#267456 68%,#3f8c66);color:#fff;margin-bottom:24px;min-height:188px}
+.hero:after{content:"";position:absolute;width:350px;height:350px;border:1px solid #ffffff30;border-radius:50%;right:-110px;top:-140px;box-shadow:0 0 0 32px #ffffff0d,0 0 0 65px #ffffff0b;pointer-events:none}
+.eyebrow{font-size:12px;letter-spacing:.18em;color:#bce9cb;font-weight:700;margin-bottom:9px}.hero h1{font-size:clamp(29px,4vw,44px);line-height:1.25;letter-spacing:-.04em;margin-bottom:10px}.hero p{color:#d9eee1;max-width:580px}
+.label-art{position:relative;z-index:1;flex:0 0 130px;transform:rotate(7deg);background:#f5fff6;border-radius:12px;padding:14px;box-shadow:0 12px 24px #103c3440;color:#24654c}
+.label-art b{font-size:10px;letter-spacing:.12em}.label-art i{display:block;height:5px;background:#bdd9c6;border-radius:4px;margin:8px 0}.label-art i:nth-child(3){width:72%}.label-art i:last-child{width:55%}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 5px 20px #193a3208;min-width:0}
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.num{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--green);font-weight:750;font-size:13px}
+h2{font-size:21px;line-height:1.4;letter-spacing:-.03em}.muted,footer{font-size:14px;color:var(--muted)}
+.upload{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;border:1.5px dashed #9bbfac;border-radius:15px;background:#f5faf6;padding:22px 12px;margin:18px 0 12px;cursor:pointer}
+.upload:hover{background:#e9f5ed}.upload svg{color:var(--green)}.upload strong{color:var(--green)}.upload input{max-width:100%;font-size:12px;color:var(--muted)}input::file-selector-button{border:1px solid #c7dace;background:white;color:var(--green);border-radius:8px;padding:6px 10px;margin-right:7px;cursor:pointer}
+label.caption{display:block;font-weight:650;margin:17px 0 8px}textarea{width:100%;min-height:116px;resize:vertical;border:1px solid #c9d9ce;border-radius:12px;background:#fbfdfb;padding:12px;color:var(--ink)}textarea:focus{outline:2px solid #76ad92;outline-offset:1px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
+button{background:var(--green);color:white;border:1px solid var(--green);padding:9px 15px;border-radius:10px;font-weight:650;cursor:pointer}button:hover{background:#105b47}button:disabled{opacity:.6;cursor:wait}#sample,#ocr{background:white;color:var(--green);border-color:#c5d9cd}#sample:hover,#ocr:hover{background:var(--soft)}#run{flex:1}
+img{display:block;max-width:100%;max-height:240px;border-radius:12px;margin:10px auto}
+#result{border-top:4px solid #53a878}.scorebox{background:linear-gradient(120deg,#e8f5ec,#f5faf5);border:1px solid #d3e8d9;border-radius:15px;padding:16px;margin:16px 0}.score{font-size:clamp(27px,4vw,38px);font-weight:800;letter-spacing:-.04em;color:var(--green);line-height:1.25}
+#rule{margin-top:8px}#explanation{margin:14px 0}#flags{padding-left:22px;margin:8px 0 20px}#flags li{margin:6px 0}#result h2:not(:first-child){font-size:17px;margin-top:17px}
+.source{background:#f6f9f6;border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}.source p{font-size:14px;color:var(--muted);margin:4px 0}.source a{font-size:13px;font-weight:600;text-decoration:none}.source a:hover{text-decoration:underline}
+footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 2px 24px}
+@media(max-width:760px){.workspace{grid-template-columns:1fr}main{padding:15px}.hero{padding:25px 22px}.label-art{display:none}.card{padding:18px}.nav{padding:12px 16px}}
+
+.nutrition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.nutrition-grid label{font-size:13px;color:var(--muted)}.nutrition-grid input,select{width:100%;border:1px solid #c9d9ce;border-radius:9px;padding:8px;background:#fbfdfb;color:var(--ink)}.nutrition-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.level{font-size:12px;padding:3px 9px;border-radius:12px;margin-left:8px}.level.low{background:#d9f1df;color:#175733}.level.mid{background:#fff0ce;color:#815400}.level.high{background:#ffe1d9;color:#983920}
+</style></head><body>
+<header><div class="nav"><div class="brand"><span class="mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 3C9 3 4 8 5 15c7 2 14-2 15-12Z"/><path d="M3 21c3-6 7-10 13-14"/></svg></span>食材研究室</div><span class="badge">课程演示</span></div></header>
+<main>
+<section class="hero"><div><div class="eyebrow">FOOD LABEL LAB</div><h1>食品配料分析助手</h1><p>上传配料表照片，核对识别文字，查看成分关注事项与参考资料。</p></div><div class="label-art" aria-hidden="true"><b>INGREDIENTS</b><i></i><i></i><i></i><i></i></div></section>
+<div class="workspace">
+<section class="card"><div class="section-head"><span class="num">01</span><h2>输入配料表</h2></div>
+<p class="muted">支持 JPG、JPEG、PNG、WEBP，最大 4 MB。照片识别需要配置视觉模型。</p>
+<label class="upload" for="file"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 15v5h16v-5"/></svg><strong>选择或拍摄配料表照片</strong><span class="muted">清晰、完整的标签更易识别</span><input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,image/png,image/jpeg,image/webp" capture="environment"></label>
+<div id="photoBox" hidden><img id="preview" hidden alt="配料表预览">
+<div class="row" style="justify-content:center"><button type="button" id="removePhoto">移除照片</button></div></div>
+<label class="caption" for="text">配料文字</label><textarea id="text" placeholder="例如：小麦粉、白砂糖、植物油、食盐"></textarea>
+<div class="section-head" style="margin-top:20px"><h2>营养成分含量</h2></div>
+<p class="muted">选填。请按营养成分表填写每 100 克或每 100 毫升数值，未知项留空。</p>
+<label class="caption" for="basis">计量基准</label>
+<select id="basis"><option value="g">每 100 克（食品）</option><option value="ml">每 100 毫升（饮料）</option></select>
+<div class="nutrition-grid">
+<label>总糖（g）<input id="sugar" type="number" min="0" step="any" placeholder="未填写"></label>
+<label>脂肪（g）<input id="fat" type="number" min="0" step="any" placeholder="未填写"></label>
+<label>饱和脂肪（g）<input id="saturated" type="number" min="0" step="any" placeholder="未标示可留空"></label>
+<label>钠（mg）<input id="sodium" type="number" min="0" step="any" placeholder="未填写"></label>
+</div>
+<button id="nutritionOcr" type="button">从照片识别营养表</button>
+<div class="row"><button id="sample">填入示例</button><button id="ocr">识别照片</button><button id="run">分析配料</button></div>
+<p id="status" class="muted" aria-live="polite"></p>
+<p class="muted">请核对识别文字。照片和配料文字可能发送至模型服务商。</p></section>
+<section class="card" id="empty"><div class="section-head"><span class="num">02</span><h2>配料分析结果</h2></div>
+<p class="muted">分析后将在这里展示参考分、关注事项及资料来源。</p>
+<div class="source"><strong>使用步骤</strong><p>上传照片或填写配料文字</p><p>核对识别内容，点击分析配料</p><p>查看评分依据和参考资料</p></div></section>
+<section class="card" id="result" hidden><div class="section-head"><span class="num">02</span><h2>配料分析结果</h2></div>
+<div class="scorebox"><div class="muted">配料关注度参考分</div><div id="score" class="score"></div><p id="rule" class="muted"></p></div>
+<p id="explanation" style="white-space:pre-wrap"></p>
+<h2>营养含量与身体影响</h2><p class="muted">按每 100 克或毫升的含量分级，实际影响取决于食用量和整体饮食。</p>
+<div id="nutritionResults"></div><a id="nutritionSource" target="_blank" rel="noopener">查看分级参考指南</a><h2>关注事项</h2><ul id="flags"></ul><h2>参考资料</h2><div id="sources"></div></section>
+</div><footer>评分为课程演示规则，不能证明食品安全或合规。过敏者应核对完整标签；添加剂是否合规需要核查适用标准及用量。</footer>
+<script>
+const file=document.getElementById('file'), text=document.getElementById('text'), statusEl=document.getElementById('status');
+let image='';
+let photoVersion=0;
+function clearPhoto(){
+ photoVersion++;image='';file.value='';
+ const preview=document.getElementById('preview');
+ preview.removeAttribute('src');preview.hidden=true;
+ document.getElementById('photoBox').hidden=true;
+}
+document.getElementById('removePhoto').onclick=()=>{
+ clearPhoto();statusEl.textContent='照片已移除';
+};
+file.onchange=()=>{
+ const f=file.files[0];if(!f)return;
+ clearPreview();
+ if(f.size>4*1024*1024){clearPhoto();statusEl.textContent='图片超过 4 MB';return}
+ const version=++photoVersion;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  if(version!==photoVersion)return;
+  const ext=f.name.split('.').pop().toLowerCase();
+  const mime={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}[ext];
+  image=mime ? 'data:'+mime+';base64,'+String(reader.result).split(',')[1] : reader.result;
+  const preview=document.getElementById('preview');preview.src=image;preview.hidden=false;
+  document.getElementById('photoBox').hidden=false;statusEl.textContent='照片已选择';
+ };
+ reader.onerror=()=>{if(version===photoVersion){clearPhoto();statusEl.textContent='图片读取失败'}};
+ reader.readAsDataURL(f);
+};
+function clearPreview(){
+ image='';const preview=document.getElementById('preview');
+ preview.removeAttribute('src');preview.hidden=true;
+ document.getElementById('photoBox').hidden=true;
+}
+document.getElementById('sample').onclick=()=>{text.value='小麦粉、白砂糖、植物油、食盐、乳粉、黄原胶';statusEl.textContent='示例已填入'};
+async function call(payload){const r=await fetch('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(d.error)throw Error(d.error);return d}
+document.getElementById('ocr').onclick=async()=>{if(!image){statusEl.textContent='请先选择图片';return}statusEl.textContent='识别中……';try{const d=await call({image});text.value=d.transcript;statusEl.textContent='请核对识别文字'}catch(e){statusEl.textContent=e.message}};
+document.getElementById('nutritionOcr').onclick=async()=>{
+ if(!image){statusEl.textContent='请先上传包含营养成分表的照片';return}
+ statusEl.textContent='识别营养表中……';
+ try{
+  const d=await call({image,nutrition:true});const n=d.nutrition;
+  document.getElementById('basis').value=n.basis;
+  for(const k of ['sugar','fat','saturated','sodium'])document.getElementById(k).value=n[k]??'';
+  statusEl.textContent='识别完成，请核对单位和数值。';
+ }catch(e){statusEl.textContent=e.message}
+};
+document.getElementById('run').onclick=async()=>{statusEl.textContent='分析中……';try{const d=await call({text:text.value,generate:true,basis:document.getElementById('basis').value,values:Object.fromEntries(['sugar','fat','saturated','sodium'].map(k=>[k,document.getElementById(k).value]))});document.getElementById('score').textContent=d.score+' / 100';document.getElementById('rule').textContent=d.rule;document.getElementById('explanation').textContent=d.explanation||'';
+const nr=document.getElementById('nutritionResults');nr.replaceChildren();
+if(!d.nutrition.length)nr.textContent='未提供营养数值，无法判断含量高低。';
+for(const n of d.nutrition){
+ const box=document.createElement('div');box.className='nutrition-card';
+ const title=document.createElement('strong');title.textContent=n.name+' '+n.value+' '+n.unit;
+ const badge=document.createElement('span');badge.className='level '+({低:'low',中:'mid',高:'high'}[n.level]);badge.textContent=n.level+'含量';
+ const effect=document.createElement('p');effect.textContent=n.effect;
+ const threshold=document.createElement('p');threshold.className='muted';threshold.textContent=n.threshold;
+ box.append(title,badge,effect,threshold);nr.append(box)
+}
+document.getElementById('nutritionSource').href=d.nutrition_source;
+const f=document.getElementById('flags');f.replaceChildren();for(const v of d.flags){let li=document.createElement('li');li.textContent=v;f.append(li)}
+const s=document.getElementById('sources');s.replaceChildren();for(const v of d.sources){let box=document.createElement('div');box.className='source';let title=document.createElement('strong');title.textContent=v.title;let p=document.createElement('p');p.textContent=v.text;let a=document.createElement('a');a.href=v.url;a.textContent='查看参考来源';a.target='_blank';a.rel='noopener';box.append(title,p,a);s.append(box)}if(!d.sources.length)s.textContent='知识库未匹配到资料。';document.getElementById('empty').hidden=true;document.getElementById('result').hidden=false;statusEl.textContent='完成'}catch(e){statusEl.textContent=e.message}};
+</script></body></html>
